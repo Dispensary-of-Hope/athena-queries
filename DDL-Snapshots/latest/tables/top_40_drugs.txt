@@ -18,4 +18,4 @@ LOCATION
 TBLPROPERTIES (
   'has_encrypted_data'='false', 
   'skip.header.line.count'='1', 
-  'transient_lastDdlTime'='1795699880')
+  'transient_lastDdlTime'='1795786280')
