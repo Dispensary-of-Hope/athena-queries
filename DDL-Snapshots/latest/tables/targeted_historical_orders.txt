@@ -15,7 +15,7 @@ STORED AS INPUTFORMAT
 OUTPUTFORMAT 
   'org.apache.hadoop.hive.ql.io.parquet.MapredParquetOutputFormat'
 LOCATION
-  's3://lambdarefreshresults/tables/77ee933e-561e-4d59-afb2-757083afa364'
+  's3://lambdarefreshresults/tables/8bc3bc07-a197-4162-95bf-33d378d348a3'
 TBLPROPERTIES (
   'auto.purge'='false', 
   'has_encrypted_data'='false', 
@@ -23,5 +23,5 @@ TBLPROPERTIES (
   'parquet.compression'='GZIP', 
   'totalSize'='-1', 
   'transactional'='false', 
-  'trino_query_id'='20261130_074544_00187_hsbs3', 
+  'trino_query_id'='20261202_074545_00160_h6mcd', 
   'trino_version'='0.215-24710-g569a4b0')
