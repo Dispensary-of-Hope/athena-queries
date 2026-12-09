@@ -16,7 +16,7 @@
   `lot_id` string COMMENT 'from deserializer', 
   `drug_class` string COMMENT 'from deserializer', 
   `insulin` string COMMENT 'from deserializer', 
-  `lot_number` string COMMENT 'from deserializer', 
+  `quantity_summed` string COMMENT 'from deserializer', 
   `donor_code` string COMMENT 'from deserializer', 
   `order_qty` string COMMENT 'from deserializer', 
   `drug_id` string COMMENT 'from deserializer', 
@@ -41,4 +41,4 @@ LOCATION
   's3://finale-reports-bucket-prod/Finale Orders Export'
 TBLPROPERTIES (
   'skip.header.line.count'='1', 
-  'transient_lastDdlTime'='1796640019')
+  'transient_lastDdlTime'='1796812819')

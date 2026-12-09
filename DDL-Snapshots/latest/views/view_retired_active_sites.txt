@@ -69,7 +69,6 @@
       , lot_id
       , "trim"(drug_class) drug_class
       , insulin
-      , lot_number
       , donor_code
       , TRY_CAST(order_qty AS bigint) order_qty
       , dispensary_name
