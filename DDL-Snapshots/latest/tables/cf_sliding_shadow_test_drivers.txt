@@ -1,0 +1,37 @@
+  `run_date_col` string COMMENT 'from deserializer', 
+  `product` string COMMENT 'from deserializer', 
+  `feature` string COMMENT 'from deserializer', 
+  `feature_label` string COMMENT 'from deserializer', 
+  `feature_format` string COMMENT 'from deserializer', 
+  `value_publish` string COMMENT 'from deserializer', 
+  `value_today` string COMMENT 'from deserializer', 
+  `contrib_publish` string COMMENT 'from deserializer', 
+  `contrib_today` string COMMENT 'from deserializer', 
+  `contrib_change` string COMMENT 'from deserializer', 
+  `publish_run_date` string COMMENT 'from deserializer')
+PARTITIONED BY ( 
+  `run_date` string)
+ROW FORMAT SERDE 
+  'org.apache.hadoop.hive.serde2.OpenCSVSerde' 
+WITH SERDEPROPERTIES ( 
+  'escapeChar'='\\', 
+  'quoteChar'='\"', 
+  'separatorChar'=',') 
+STORED AS INPUTFORMAT 
+  'org.apache.hadoop.mapred.TextInputFormat' 
+OUTPUTFORMAT 
+  'org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat'
+LOCATION
+  's3://historical-data-powerbi/cf-sliding-shadow/test/dashboard/drivers/'
+TBLPROPERTIES (
+  'last_modified_by'='hadoop', 
+  'last_modified_time'='1796912615', 
+  'projection.enabled'='true', 
+  'projection.run_date.format'='yyyy-MM-dd', 
+  'projection.run_date.interval'='1', 
+  'projection.run_date.interval.unit'='DAYS', 
+  'projection.run_date.range'='2026-09-01,NOW', 
+  'projection.run_date.type'='date', 
+  'skip.header.line.count'='1', 
+  'storage.location.template'='s3://historical-data-powerbi/cf-sliding-shadow/test/dashboard/drivers/run_date=${run_date}/', 
+  'transient_lastDdlTime'='1796912615')

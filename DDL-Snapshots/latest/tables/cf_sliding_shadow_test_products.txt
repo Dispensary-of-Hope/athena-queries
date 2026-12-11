@@ -1,0 +1,50 @@
+  `run_date_col` string COMMENT 'from deserializer', 
+  `product` string COMMENT 'from deserializer', 
+  `published_list` string COMMENT 'from deserializer', 
+  `priority` string COMMENT 'from deserializer', 
+  `quarter` string COMMENT 'from deserializer', 
+  `publish_run_date` string COMMENT 'from deserializer', 
+  `in_input` string COMMENT 'from deserializer', 
+  `p_sliding` string COMMENT 'from deserializer', 
+  `p_primary` string COMMENT 'from deserializer', 
+  `pred_primary` string COMMENT 'from deserializer', 
+  `prod_pred_primary` string COMMENT 'from deserializer', 
+  `stock_units` string COMMENT 'from deserializer', 
+  `qty` string COMMENT 'from deserializer', 
+  `on_hand_percent_of_par` string COMMENT 'from deserializer', 
+  `average_days_until_expiration` string COMMENT 'from deserializer', 
+  `priority_weight` string COMMENT 'from deserializer', 
+  `recv_donated` string COMMENT 'from deserializer', 
+  `recv_bought` string COMMENT 'from deserializer', 
+  `open_po` string COMMENT 'from deserializer', 
+  `out_sites` string COMMENT 'from deserializer', 
+  `cover` string COMMENT 'from deserializer', 
+  `model_trained_through` string COMMENT 'from deserializer', 
+  `model_score_publish` string COMMENT 'from deserializer', 
+  `renamed_from` string COMMENT 'from deserializer')
+PARTITIONED BY ( 
+  `run_date` string)
+ROW FORMAT SERDE 
+  'org.apache.hadoop.hive.serde2.OpenCSVSerde' 
+WITH SERDEPROPERTIES ( 
+  'escapeChar'='\\', 
+  'quoteChar'='\"', 
+  'separatorChar'=',') 
+STORED AS INPUTFORMAT 
+  'org.apache.hadoop.mapred.TextInputFormat' 
+OUTPUTFORMAT 
+  'org.apache.hadoop.hive.ql.io.HiveIgnoreKeyTextOutputFormat'
+LOCATION
+  's3://historical-data-powerbi/cf-sliding-shadow/test/dashboard/products/'
+TBLPROPERTIES (
+  'last_modified_by'='hadoop', 
+  'last_modified_time'='1796912613', 
+  'projection.enabled'='true', 
+  'projection.run_date.format'='yyyy-MM-dd', 
+  'projection.run_date.interval'='1', 
+  'projection.run_date.interval.unit'='DAYS', 
+  'projection.run_date.range'='2026-09-01,NOW', 
+  'projection.run_date.type'='date', 
+  'skip.header.line.count'='1', 
+  'storage.location.template'='s3://historical-data-powerbi/cf-sliding-shadow/test/dashboard/products/run_date=${run_date}/', 
+  'transient_lastDdlTime'='1796912613')
