@@ -1,57 +1,93 @@
+WITH
+  alias (raw_name, canon) AS (
+ VALUES 
+     ROW ('Valsartan and Hydrochlorothiazide 160mg-12.5mg Tablet', 'Valsartan/Hydrochlorothiazide 160mg-12.5mg Tablet')
+   , ROW ('Valsartan and Hydrochlorothiazide 320mg-25mg Tablet', 'Valsartan/Hydrochlorothiazide 320mg-25mg Tablet')
+   , ROW ('FAMOTIDINE', 'Famotidine 20mg Tablet')
+   , ROW ('LORATADINE', 'Loratadine 10mg Tablet')
+   , ROW ('GUAIFENESIN ER', 'Guaifenesin 600mg Extended-Release Tablet')
+   , ROW ('IBUPROFEN (OTC)', 'Ibuprofen 200mg Tablet')
+   , ROW ('Eplerenone 25MG Oral Tablet', 'Eplerenone 25mg Tablet')
+   , ROW ('Klor-Con 8mEq Extended-Release Tablet', 'Potassium Chloride 8mEq Extended-Release Tablet')
+   , ROW ('Zoloft 100mg Tablet', 'Sertraline Hydrochloride 100mg Tablet')
+) 
+, pl AS (
+   SELECT
+     p.quarter_begin_date
+   , p.primary
+   , trim(BOTH FROM regexp_replace(p.product, '\s+', ' ')) product
+   , COALESCE(a.canon, trim(BOTH FROM regexp_replace(p.product, '\s+', ' '))) k
+   FROM
+     (primary_list_master p
+   LEFT JOIN alias a ON (trim(BOTH FROM regexp_replace(p.product, '\s+', ' ')) = a.raw_name))
+) 
+, q AS (
+   SELECT
+     quarter_begin_date
+   , k
+   , max(product) product
+   , max(primary) primary
+   FROM
+     pl
+   GROUP BY 1, 2
+) 
+, cur AS (
+   SELECT
+     k
+   , product
+   , primary
+   FROM
+     q
+   WHERE (quarter_begin_date = (SELECT max(quarter_begin_date)
+FROM
+  primary_list_master
+))
+) 
+, prev AS (
+   SELECT
+     k
+   , product
+   , primary
+   FROM
+     q
+   WHERE (quarter_begin_date = (SELECT date_add('quarter', -1, max(quarter_begin_date))
+FROM
+  primary_list_master
+))
+) 
+, cons AS (
+   SELECT DISTINCT
+     consistent_products
+   , 'yes' consistent_primary
+   FROM
+     consistent_list
+   WHERE (quarter_begin_date = (SELECT max(quarter_begin_date)
+FROM
+  consistent_list
+))
+) 
+, z AS (
+   SELECT DISTINCT
+     (CASE WHEN ((y.primary = 'yes') AND ((x.primary = 'no') OR (x.primary IS NULL))) THEN y.product END) additions
+   , (CASE WHEN ((x.primary = 'yes') AND ((y.primary = 'no') OR (y.primary IS NULL))) THEN COALESCE(y.product, x.product) END) removals
+   , (CASE WHEN (w.consistent_primary = 'yes') THEN w.consistent_products END) consistent_products
+   FROM
+     ((prev x
+   FULL JOIN cur y ON (y.k = x.k))
+   FULL JOIN cons w ON (x.product = w.consistent_products))
+) 
 SELECT *
 FROM
-  ((
-   SELECT DISTINCT
-     (CASE WHEN ((max_primary = 'yes') AND ((prev_primary = 'no') OR (prev_primary IS NULL))) THEN current_product END) additions
-   , (CASE WHEN ((prev_primary = 'yes') AND ((max_primary = 'no') OR (max_primary IS NULL))) THEN prev_product END) removals
-   , (CASE WHEN (consistent_primary = 'yes') THEN consistent_products END) consistent_products
-   FROM
-     (((
-      SELECT
-        product prev_product
-      , primary prev_primary
-      FROM
-        (primary_list_master pl
-      INNER JOIN (
-         SELECT "date_add"('quarter', -1, "max"(quarter_begin_date)) prev_quarter_begin_date
-         FROM
-           primary_list_master
-      )  prev_qtr ON (pl.quarter_begin_date = prev_quarter_begin_date))
-   )  x
-   FULL JOIN (
-      SELECT
-        product current_product
-      , primary max_primary
-      FROM
-        (primary_list_master pl
-      INNER JOIN (
-         SELECT "max"(quarter_begin_date) max_quarter_begin_date
-         FROM
-           primary_list_master
-      )  max_qtr ON (pl.quarter_begin_date = max_quarter_begin_date))
-   )  y ON (y.current_product = x.prev_product))
-   FULL JOIN (
-      SELECT DISTINCT
-        consistent_products
-      , 'yes' consistent_primary
-      FROM
-        (consistent_list
-      INNER JOIN (
-         SELECT "max"(quarter_begin_date) max_qtr_begin_date
-         FROM
-           consistent_list
-      )  dt ON (quarter_begin_date = dt.max_qtr_begin_date))
-   )  w ON (x.prev_product = w.consistent_products))
-)  z
+  (z
 LEFT JOIN (
    SELECT DISTINCT
      (CASE WHEN (productnamelong = 'Vitamin D 1.25mg (50,000unit) Capsule') THEN 'Vitamin D 1.25mg Capsule' WHEN (productnamelong = 'Humalog 100unit/mL Solution for Injection') THEN 'Humalog 100unit/ml Solution for Injection' ELSE productnamelong END) productnamelong
-   , "sum"(total_in_stock) total_in_stock
+   , sum(total_in_stock) total_in_stock
    , primary
-   , "min"(priority) priority
+   , min(priority) priority
    , drug_class
    , therapeutic_class
    FROM
      view_inventory_master
    GROUP BY 1, 3, 5, 6
-)  inv ON (((z.additions = inv.productnamelong) OR (z.removals = inv.productnamelong)) OR (z.consistent_products = inv.productnamelong)))
+)  inv ON ((z.additions = inv.productnamelong) OR (z.removals = inv.productnamelong) OR (z.consistent_products = inv.productnamelong)))
